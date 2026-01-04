@@ -1,0 +1,60 @@
+{% extends 'courses/base.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'courses/css/coursematerial.css' %}">
+<link rel="stylesheet" href="{% static 'courses/css/style.css' %}">
+<div class="page">
+    <section class="content">
+        <h1>{{ course.title }}</h1>
+        <h2>All lessons</h2>
+
+        <div class="lessons">
+            <div class="lesson">
+                <img src="{% static 'courses/images/imagecourse1.png' %}" alt="Lesson 1">
+                <span class="time">32:45</span>
+                <p>Welcome to Course High</p>
+            </div>
+            <div class="lesson">
+                <img src="{% static 'courses/images/imagecourse2.png' %}" alt="Lesson 2">
+                <span class="time">32:45</span>
+                <p>New Vocabulary</p>
+            </div>
+            <div class="lesson">
+                <img src="{% static 'courses/images/imagecourse3.png' %}" alt="Lesson 3">
+                <span class="time">32:45</span>
+                <p>Roleplay Basics</p>
+            </div>
+        </div>
+
+        <div class="main-video">
+            <img src="{% static 'courses/images/imagecourse.png' %}" alt="Main Lesson">
+            <div class="overlay">
+                <h3>How to make a perfect<br>presentation?</h3>
+                <span>Lesson 4</span>
+            </div>
+        </div>
+    </section>
+
+    <aside class="sidebar">
+        <h2>Your Hometasks</h2>
+        <div class="progress">
+            <div class="progress-fill"></div>
+        </div>
+        
+        <ul class="tasks">
+            <li class="done"><i class="fas fa-check-circle"></i> Watch the video lesson</li>
+            <li class="done"><i class="fas fa-check-circle"></i> Read the material</li>
+            <li><i class="far fa-circle"></i> Create your presentation</li>
+            <li><i class="far fa-circle"></i> Prepare to present your presentation</li>
+            <li><i class="far fa-circle"></i> Reflect on today’s lesson</li>
+        </ul>
+
+        <h3>Additional Materials</h3>
+        <div class="card">
+            <h4>Understanding your audience</h4>
+            <p>Understanding your audience is essential. You should consider their level of knowledge, interests, and expectations, as well as the context in which you are presenting.</p>
+        </div>
+    </aside>
+</div>
+{% endblock %}

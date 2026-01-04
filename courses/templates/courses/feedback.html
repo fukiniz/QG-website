@@ -1,0 +1,126 @@
+{% extends 'courses/base.html' %}
+{% load static %}
+
+{% block title %}Feedback Page - QG Platform{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'courses/css/style.css' %}"> 
+<link rel="stylesheet" href="{% static 'courses/css/feedback.css' %}">
+
+<div class="feedback-container">
+    <section class="ratings-overview">
+        <div class="rating-distribution">
+            <ul>
+                {% for star_num, count in dist.items reversed %}
+                <li>
+                    <span class="label">
+                        {% if star_num == 5 %}FIVE{% elif star_num == 4 %}FOUR{% elif star_num == 3 %}THREE{% elif star_num == 2 %}TWO{% else %}ONE{% endif %}
+                    </span>
+                    <i class="fas fa-star"></i>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" style="width: {% if total_reviews > 0 %}{{ count|add:"0"|divisibleby:total_reviews }}{% else %}0{% endif %}%;"></div>
+                    </div>
+                    <span class="count">{{ count }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="overall-rating-box">
+            <div class="score">{{ average_rating }}</div>
+            <div class="stars">
+                {% for i in "12345" %}
+                    <i class="fas fa-star {% if forloop.counter > average_rating %}star-empty{% endif %}"></i>
+                {% endfor %}
+            </div>
+            <div class="total-ratings">{{ total_reviews }} ratings</div>
+        </div>
+    </section>
+
+    <section class="reviews-section">
+        <div class="recent-feedbacks">
+            <h2>Recent Feedbacks</h2>
+
+            {% for review in reviews %}
+            <div class="feedback-card">
+                {% if review.user.profile.avatar %}
+                    <img src="{{ review.user.profile.avatar.url }}" alt="{{ review.user.username }}" class="avatar">
+                {% else %}
+                    <img src="{% static 'courses/images/default-avatar.png' %}" alt="Default" class="avatar">
+                {% endif %}
+                
+                <div class="feedback-content">
+                    <h4>{{ review.user.first_name|default:review.user.username }}</h4>
+                    <div class="stars">
+                        {% for i in "12345" %}
+                            <i class="fas fa-star {% if forloop.counter > review.rating %}star-empty{% endif %}"></i>
+                        {% endfor %}
+                        
+                        {% if review.course %}
+                            <span style="font-size: 10px; color: #735FF2; margin-left: 10px; opacity: 0.7;">
+                                Course: {{ review.course.title }}
+                            </span>
+                        {% endif %}
+                    </div>
+                    <p>{{ review.review_text }}</p>
+                </div>
+            </div>
+            {% empty %}
+                <p>No feedbacks yet. Be the first!</p>
+            {% endfor %}
+        </div>
+
+        <div class="add-review-form">
+            <h2>Add a Review</h2>
+            {% if user.is_authenticated %}
+            <form method="POST">
+                {% csrf_token %}
+                <label>Add Your Rating*</label>
+                <div class="stars-input" id="starInput">
+                    <i class="fas fa-star star-empty" data-value="1"></i>
+                    <i class="fas fa-star star-empty" data-value="2"></i>
+                    <i class="fas fa-star star-empty" data-value="3"></i>
+                    <i class="fas fa-star star-empty" data-value="4"></i>
+                    <i class="fas fa-star" data-value="5"></i> </div>
+                <input type="hidden" name="rating" id="ratingValue" value="5">
+
+                <p style="margin-bottom: 20px; color: #666;">
+                    Posting as: <strong>{{ user.username }}</strong>
+                </p>
+
+                <label for="review-input">Write Your Review*</label>
+                <textarea id="review-input" name="review" placeholder="Write here..." required></textarea>
+
+                <button type="submit">Submit</button>
+            </form>
+            {% else %}
+                <div style="text-align: center; padding: 20px; background: #f9f9f9; border-radius: 10px;">
+                    <p>Please <a href="{% url 'login' %}" style="color: #735FF2; font-weight: bold;">Login</a> to leave a review.</p>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+</div>
+
+<script>
+    document.querySelectorAll('#starInput i').forEach(star => {
+        // Устанавливаем 5 звезд по умолчанию при загрузке
+        let defaultValue = 5;
+        
+        star.addEventListener('click', function() {
+            let value = this.getAttribute('data-value');
+            // Записываем значение в скрытый input
+            document.getElementById('ratingValue').value = value;
+            
+            // Визуально переключаем звезды
+            document.querySelectorAll('#starInput i').forEach(s => {
+                if (parseInt(s.getAttribute('data-value')) <= parseInt(value)) {
+                    s.classList.remove('star-empty');
+                } else {
+                    s.classList.add('star-empty');
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

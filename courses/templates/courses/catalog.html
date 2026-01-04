@@ -1,0 +1,95 @@
+{% extends 'courses/base.html' %}
+{% load static %}
+
+{% block title %}Catalog - QG Platform{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'courses/css/catalog.css' %}">
+
+<div class="container">
+    <div class="title">Choose the most<br> suitable options for your kids</div>
+
+    <div class="grid">
+        {% for course in courses %}
+        <div class="card {{ course.color_class }}"> 
+            <div class="tag-box">
+                <div class="tag">{{ course.age_range }}</div>
+                <div class="tag">{{ course.duration }}</div>
+            </div>
+            <h3>{{ course.title }}</h3>
+            <p>{{ course.description }}</p>
+            <div class="price">{{ course.price }} tg/month</div>
+            
+            <div class="learn">
+                <a href="{% url 'course_detail' course.id %}">Learn more →</a>
+            </div>
+            
+            {% if course.color_class == 'middle' %}
+                <img src="{% static 'courses/images/catalog1.png' %}" alt="{{ course.title }}">
+            {% elif course.color_class == 'high' %}
+                <img src="{% static 'courses/images/catalog2.png' %}" alt="{{ course.title }}">
+            {% elif course.color_class == 'super' %}
+                <img src="{% static 'courses/images/catalog3.png' %}" alt="{{ course.title }}">
+            {% else %}
+                <img src="{% static 'courses/images/catalog4.png' %}" alt="{{ course.title }}">
+            {% endif %}
+        </div>
+        {% empty %}
+        <div style="grid-column: 1/-1; text-align: center; padding: 40px;">
+            <p>Курсы пока не добавлены в админке. <a href="/admin/">Добавить?</a></p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="level-title">Levels of English</div>
+
+<div class="levels">
+    <div class="level-card a1">
+        <div class="label">A1</div>
+        <div class="hours">~150 hours</div>
+        <div class="info">Basic beginner English. Can introduce yourself and understand simple phrases.</div>
+    </div>
+    <div class="level-card a2">
+        <div class="label">A2</div>
+        <div class="hours">~160 hours</div>
+        <div class="info">Can talk about daily routine, ask simple questions, handle basic communication.</div>
+    </div>
+    <div class="level-card b1">
+        <div class="label">B1</div>
+        <div class="hours">~180 hours</div>
+        <div class="info">Intermediate level. Can discuss everyday topics comfortably.</div>
+    </div>
+    <div class="level-card b2">
+        <div class="label">B2</div>
+        <div class="hours">~190 hours</div>
+        <div class="info">Upper-intermediate. Can express ideas freely and understand complex information.</div>
+    </div>
+    <div class="level-card c1">
+        <div class="label">C1</div>
+        <div class="hours">~200 hours</div>
+        <div class="info">Advanced English. Can speak naturally and understand specialized topics.</div>
+    </div>
+</div>
+
+<div class="level-check">
+    <div class="level-text">
+        <h2>DON’T KNOW YOUR LEVEL ?</h2>
+        <p>Let’s schedule an appointment together and find out your level with 100% accuracy</p>
+        <button class="btn-primary">start the test now</button>
+    </div>
+    <div class="illustration">
+        <img src="{% static 'courses/images/catalog5.png' %}" alt="Level check">
+    </div>
+</div>
+
+<div class="certificate">
+    <div class="certificate-text">
+        <h2>Get a certificate that proves your level!</h2>
+        <p>After completing one course (one language level), our students take a language proficiency test, and if successful, they receive an electronic certificate...</p>
+    </div>
+    <div class="illustration-certificate">
+        <img src="{% static 'courses/images/catalog6.png' %}" alt="Certificate example">
+    </div>
+</div>
+{% endblock %}

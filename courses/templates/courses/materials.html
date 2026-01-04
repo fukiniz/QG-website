@@ -1,0 +1,207 @@
+{% extends 'courses/base.html' %}
+{% load static %}
+
+{% block title %}Materials - {{ course.title }}{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'courses/css/materials.css' %}">
+
+<style>
+    /* 1. ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ЦВЕТА */
+    .materials-wrapper.high { --main-color: #FD7C55; --accent-item: #ff9475; }
+    .materials-wrapper.middle { --main-color: #735FF2; --accent-item: #8c7cff; }
+    .materials-wrapper.super { --main-color: #5DB561; --accent-item: #79d17d; }
+    .materials-wrapper.expert { --main-color: #A355B8; --accent-item: #bd77d1; }
+
+    /* 2. ВЕРХНИЙ БЛОК */
+    .materials-container { border: 2px solid var(--main-color) !important; }
+    .course-left { border-right: 3px solid var(--main-color) !important; background: white !important; }
+    .course-left h2, .course-left .details, .course-left .details strong, .purchase-btn { 
+        color: var(--main-color) !important; 
+        border-color: var(--main-color) !important; 
+    }
+    .purchase-btn:hover { background: var(--main-color) !important; color: white !important; }
+    .course-right { background: var(--main-color) !important; }
+    .material { border-radius: 15px !important; margin-bottom: 10px; border: none !important; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    .material.white { background: white !important; color: black !important; }
+    .material.accent-color { background: var(--accent-item) !important; color: white !important; }
+    .price-box { border: 2px solid var(--main-color) !important; color: black !important; }
+
+    /* 3. ОТЗЫВЫ (ЦВЕТА КУРСА) */
+    .recent-feedbacks h2, .add-review-form h2, .add-review-form label, .feedback-content h4 {
+        color: var(--main-color) !important;
+    }
+    .fa-star:not(.star-empty) { color: var(--main-color) !important; }
+    .progress-bar { background: var(--main-color) !important; }
+    .overall-rating-box .score { color: var(--main-color) !important; }
+    
+    .add-review-form button { 
+        background: var(--main-color) !important; color: white !important;
+        display: block !important; width: 100%; margin-top: 25px;
+        cursor: pointer; border: none; padding: 12px; border-radius: 10px; font-weight: bold;
+    }
+    .add-review-form input:focus, .add-review-form textarea:focus {
+        border-color: var(--main-color) !important; outline: none;
+    }
+
+    /* Стили для аватарок */
+    .avatar-wrapper {
+        width: 60px;
+        height: 60px;
+        flex-shrink: 0;
+    }
+    .avatar-img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid var(--main-color);
+    }
+    .avatar-placeholder {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        background: #eee;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        color: #999;
+        border: 2px solid var(--main-color);
+    }
+</style>
+
+<div class="materials-wrapper {{ course.color_class }}">
+
+    <div class="materials-container">
+        <div class="course-left">
+            <h2>{{ course.title }}</h2>
+            <p class="description">{{ course.description }}</p>
+            <div class="details">
+                <strong>Duration:</strong> {{ course.duration }}<br>
+                <strong>Age range:</strong> {{ course.age_range }}<br>
+                <strong>Level:</strong> {{ course.level }}
+            </div>
+            <a href="{% url 'payment' course.id %}" class="purchase-btn">Purchase</a>
+        </div>
+
+        <div class="course-right">
+            <h2>MATERIALS</h2>
+            <div class="materials-list">
+                {% for lesson in course.lessons.all %}
+                    <div class="material {% if forloop.counter|divisibleby:2 %}accent-color{% else %}white{% endif %}">
+                        {{ forloop.counter }}. {{ lesson.title }}
+                    </div>
+                {% empty %}
+                    <div class="material white">Materials coming soon...</div>
+                {% endfor %}
+            </div>
+            <div class="price-box">{{ course.price }} tg/month</div>
+        </div>
+    </div>
+
+    <div class="feedback-container">
+        <section class="ratings-overview">
+            <div class="rating-distribution">
+                <ul>
+                    {% for star_num, percent in dist.items reversed %}
+                    <li>
+                        <span class="label">
+                            {% if star_num == 5 %}FIVE{% elif star_num == 4 %}FOUR{% elif star_num == 3 %}THREE{% elif star_num == 2 %}TWO{% else %}ONE{% endif %}
+                        </span> 
+                        <i class="fas fa-star"></i>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar" style="width: {{ percent }}%;"></div>
+                        </div>
+                        <span class="count">{{ percent|floatformat:0 }}%</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="overall-rating-box">
+                <div class="score">{{ average_rating }}</div>
+                <div class="stars">
+                    {% for i in "12345" %}
+                        <i class="fas fa-star {% if forloop.counter > average_rating %}star-empty{% endif %}"></i>
+                    {% endfor %}
+                </div>
+                <div class="total-ratings">{{ total_reviews }} ratings</div>
+            </div>
+        </section>
+
+        <section class="reviews-section">
+            <div class="recent-feedbacks">
+                <h2>Recent Feedbacks</h2>
+                
+                {% for review in reviews %}
+                    <div class="feedback-card" style="display: flex; gap: 15px; margin-bottom: 20px; align-items: flex-start;">
+                        <div class="avatar-wrapper">
+                            {% if review.user.profile.avatar %}
+                                <img src="{{ review.user.profile.avatar.url }}" alt="User" class="avatar-img">
+                            {% else %}
+                                <div class="avatar-placeholder">👤</div>
+                            {% endif %}
+                        </div>
+                        <div class="feedback-content">
+                            <h4>{{ review.user.first_name|default:review.user.username }}</h4>
+                            <div class="stars">
+                                {% for i in "12345" %}
+                                    <i class="fas fa-star {% if forloop.counter > review.rating %}star-empty{% endif %}"></i>
+                                {% endfor %}
+                            </div>
+                            <p>{{ review.review_text }}</p>
+                        </div>
+                    </div>
+                {% empty %}
+                    <p style="color: var(--main-color);">No reviews yet. Be the first to leave one!</p>
+                {% endfor %}
+            </div>
+
+            <div class="add-review-form">
+                <h2>Add a Review</h2>
+                {% if user.is_authenticated %}
+                <form method="POST">
+                    {% csrf_token %}
+                    <label>Add Your Rating*</label>
+                    <input type="hidden" name="rating" id="ratingValue" value="5">
+                    
+                    <div class="stars-input" id="starInput" style="cursor: pointer; font-size: 24px; margin-bottom: 10px;">
+                        <i class="fas fa-star" data-value="1"></i>
+                        <i class="fas fa-star" data-value="2"></i>
+                        <i class="fas fa-star" data-value="3"></i>
+                        <i class="fas fa-star" data-value="4"></i>
+                        <i class="fas fa-star" data-value="5"></i>
+                    </div>
+
+                    <label for="review-input">Write Your Review*</label>
+                    <textarea id="review-input" name="review" placeholder="Write here..." required></textarea>
+
+                    <button type="submit">Submit</button>
+                </form>
+                {% else %}
+                <p>Please <a href="{% url 'users:login' %}">login</a> to leave a review.</p>
+                {% endif %}
+            </div>
+        </section>
+    </div>
+</div>
+
+<script>
+    // Скрипт для интерактивных звезд
+    document.querySelectorAll('#starInput i').forEach(star => {
+        star.addEventListener('click', function() {
+            let value = this.getAttribute('data-value');
+            document.getElementById('ratingValue').value = value;
+            
+            document.querySelectorAll('#starInput i').forEach(s => {
+                if (parseInt(s.getAttribute('data-value')) <= parseInt(value)) {
+                    s.classList.remove('star-empty');
+                } else {
+                    s.classList.add('star-empty');
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

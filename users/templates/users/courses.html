@@ -1,0 +1,261 @@
+{% extends 'courses/base.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'courses/css/courses.css' %}">
+<link rel="stylesheet" href="{% static 'courses/css/style.css' %}">
+
+<style>
+    .courses-hero {
+        background-image: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url("{% static 'courses/images/image1.png' %}");
+        background-size: cover;
+        background-position: center;
+    }
+    .empty-message {
+        text-align: center;
+        color: #777;
+    }
+    /* Стиль для кнопки удаления */
+    .unenroll-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #ffeded;
+        color: #ff4d4d;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        border: 1px solid #ffcccc;
+        cursor: pointer;
+    }
+    .unenroll-btn:hover {
+        background: #ff4d4d;
+        color: white;
+        transform: scale(1.1);
+    }
+    .action-buttons {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    /* --- НОВЫЕ СТИЛИ ДЛЯ МОДАЛЬНОГО ОКНА --- */
+    .modal-overlay {
+        display: none; /* Скрыто по умолчанию */
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(8px);
+        z-index: 9999;
+        align-items: center; justify-content: center;
+    }
+    .modal-card {
+        background: white;
+        padding: 30px;
+        border-radius: 25px;
+        text-align: center;
+        max-width: 400px;
+        width: 90%;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        animation: fadeInScale 0.3s ease;
+    }
+    @keyframes fadeInScale {
+        from { opacity: 0; transform: scale(0.9); }
+        to { opacity: 1; transform: scale(1); }
+    }
+    .modal-card i { font-size: 50px; color: #ff4d4d; margin-bottom: 15px; }
+    .modal-card h3 { margin-bottom: 10px; font-size: 22px; color: #333; }
+    .modal-card p { color: #666; margin-bottom: 25px; }
+    
+    .modal-btns { display: flex; gap: 15px; }
+    .modal-btn {
+        flex: 1; padding: 12px; border-radius: 12px; border: none;
+        font-weight: bold; cursor: pointer; text-decoration: none; font-size: 16px;
+    }
+    .btn-cancel { background: #f0f0f0; color: #333; }
+    .btn-leave { background: #ff4d4d; color: white; }
+</style>
+
+<section class="courses-hero">
+    <div class="courses-hero-overlay">
+        <div class="container">
+            <div class="courses-hero-content">
+                <div class="courses-hero-text">
+                    <h1>Our Course Program</h1>
+                    <p>Choose your English path with us!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="filter-section">
+    <div class="container">
+        <div class="filter">
+            <div class="filter-left">
+                <button class="filter-btn"><i class="fas fa-filter"></i> Filter</button>
+                <div class="search-wrapper">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search for courses">
+                </div>
+            </div>
+            <div class="filter-right">
+                <span class="sort-label">Sort By</span>
+                <div class="select-wrapper">
+                    <select class="sort-select">
+                        <option>Status - available</option>
+                        <option>Popularity</option>
+                        <option>Price</option>
+                    </select>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="courses-section">
+    <div class="container">
+        <h2 class="section-title">Your Courses</h2>
+        <div class="courses-grid">
+            {% if my_courses %}
+                {% for course in my_courses %}
+                <div class="course-card highlighted">
+                    {% with c=course.color_class|lower %}
+                    <div class="course-image {% if c == 'expert' %}purple{% elif c == 'super' %}green{% elif c == 'high' %}orange{% else %}blue{% endif %}-gradient">
+                        <div class="gradient-animation"></div>
+                        <span class="badge">
+                            <i class="fas fa-layer-group"></i> {{ course.level }}
+                        </span>
+                    </div>
+                    {% endwith %}
+
+                    <div class="course-body">
+                        <div class="title-row">
+                            <h3 class="course-title">{{ course.title }}</h3>
+                            <div class="action-buttons">
+                                <a href="javascript:void(0)" 
+                                   class="unenroll-btn" 
+                                   onclick="confirmLeave('{{ course.title }}', '{% url 'users:unenroll_course' course.id %}')"
+                                   title="Remove course">
+                                    <i class="fas fa-trash-alt"></i>
+                                </a>
+                                <a href="{% url 'users:course_material' course.id %}" class="play-btn" style="display: flex; align-items: center; justify-content: center; text-decoration: none;">
+                                    <i class="fas fa-play"></i>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="meta">
+                            <span class="meta-item"><i class="fas fa-user"></i> {{ course.age_range }}</span>
+                            <span class="meta-item"><i class="fas fa-clock"></i> {{ course.duration }}</span>
+                        </div>
+                        <div class="progress-section">
+                            <div class="progress-info">
+                                <span class="progress-text">Completed:</span>
+                                <span class="progress-percent">{{ course.progress_percentage|default:0 }}%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: {{ course.progress_percentage|default:0 }}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-message">
+                    <p>You haven't enrolled in any courses yet.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="courses-section available">
+    <div class="container">
+        <h2 class="section-title">Available Courses</h2>
+        <div class="courses-grid">
+            {% if available_courses %}
+                {% for course in available_courses %}
+                <div class="course-card">
+                    {% with c=course.color_class|lower %}
+                    <div class="course-image {% if c == 'expert' %}purple{% elif c == 'super' %}green{% elif c == 'high' %}orange{% else %}blue{% endif %}-gradient">
+                        <span class="badge">{{ course.level }}</span>
+                    </div>
+                    <div class="course-body">
+                        <div class="title-row">
+                            <h3 class="course-title">{{ course.title }}</h3>
+                            <button class="favorite-btn {% if c == 'expert' %}purple{% elif c == 'super' %}green{% elif c == 'high' %}orange{% else %}blue{% endif %}-favorite">
+                                <i class="far fa-bookmark"></i>
+                            </button>
+                        </div>
+                        <div class="meta">
+                            <span class="meta-item"><i class="fas fa-user"></i> {{ course.age_range }}</span>
+                            <span class="meta-item"><i class="fas fa-clock"></i> {{ course.duration }}</span>
+                        </div>
+                        <p style="margin: 10px 0; font-weight: bold; color: #333;">Price: {{ course.price }} tg</p>
+                        <a href="{% url 'users:payment_page' course.id %}" 
+                           class="btn btn-{% if c == 'expert' %}purple{% elif c == 'super' %}green{% elif c == 'high' %}orange{% else %}blue{% endif %}">
+                            Purchase
+                        </a>
+                    </div>
+                    {% endwith %}
+                </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<div id="leaveModal" class="modal-overlay">
+    <div class="modal-card">
+        <i class="fas fa-exclamation-circle"></i>
+        <h3>Leave the course?</h3>
+        <p id="leaveModalText"></p>
+        <div class="modal-btns">
+            <button class="modal-btn btn-cancel" onclick="closeLeaveModal()">Cancel</button>
+            <a id="leaveConfirmLink" href="" class="modal-btn btn-leave">Yes, Leave</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 1. Логика избранного (как у тебя)
+    document.addEventListener('DOMContentLoaded', function() {
+        const favoriteButtons = document.querySelectorAll('.favorite-btn');
+        favoriteButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const icon = this.querySelector('i');
+                this.classList.toggle('active');
+                icon.classList.toggle('fas');
+                icon.classList.toggle('far');
+            });
+        });
+    });
+
+    // 2. ЛОГИКА ОКНА "ЛИВНУТЬ"
+    function confirmLeave(courseTitle, unenrollUrl) {
+        const modal = document.getElementById('leaveModal');
+        const text = document.getElementById('leaveModalText');
+        const link = document.getElementById('leaveConfirmLink');
+
+        text.innerHTML = `Are you sure you want to leave <b>${courseTitle}</b>? <br>You will be removed from the participants list.`;
+        link.href = unenrollUrl; // Устанавливаем реальную ссылку для выхода
+        
+        modal.style.display = 'flex'; // Показываем окно
+    }
+
+    function closeLeaveModal() {
+        document.getElementById('leaveModal').style.display = 'none';
+    }
+
+    // Закрытие при клике вне карточки
+    window.onclick = function(event) {
+        const modal = document.getElementById('leaveModal');
+        if (event.target == modal) {
+            closeLeaveModal();
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,120 @@
+body {
+    margin: 0;
+    font-family: "Montserrat", sans-serif;
+    background: #ffffff;
+    overflow-x: hidden; /* Чтобы не было горизонтальной прокрутки */
+}
+
+/* NAVBAR (твоя база) */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 50px;
+}
+
+/* СЕКЦИЯ ОПЛАТЫ - Убрали фиксированный фон! */
+.course-section {
+    padding: 60px 10%; /* Отступы в процентах для гибкости */
+    display: flex;
+    justify-content: space-between;
+    gap: 40px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* ДИНАМИЧЕСКИЕ ЦВЕТА (отталкиваемся от курса) */
+.bg-high   { background-color: #f08a5d !important; }
+.bg-middle { background-color: #735FF2 !important; }
+.bg-super  { background-color: #5DB561!important; }
+.bg-expert { background-color: #A355B8!important; }
+
+.course-info {
+    width: 45%;
+    color: white;
+}
+
+.course-info h2 {
+    font-size: 40px;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+}
+
+
+.description {
+    width: 90%;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.payment-info {
+    width: 40%;
+    color: white;
+}
+
+.total {
+    text-align: right; /* Подвинули вправо как на фото */
+    font-weight: 800;
+    margin-bottom: 20px;
+    font-size: 18px;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* Поля ввода: добавили типы text и password */
+input[type="text"], input[type="password"] {
+    width: 100%;
+    padding: 14px;
+    border-radius: 10px;
+    border: none;
+    outline: none;
+    box-sizing: border-box;
+    font-family: inherit;
+}
+
+/* Исправленный чекбокс в одну линию */
+.save-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 10px 0;
+}
+
+.save-card input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    cursor: pointer;
+}
+
+/* Кнопки */
+.checkout-btn {
+    background: white;
+    color: #333;
+    border: none;
+    padding: 15px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.paypal-btn {
+    background: white;
+    border: none;
+    padding: 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+}
+
+.paypal-btn img {
+    height: 25px; /* Логотип больше не будет гигантским */
+    object-fit: contain;
+}

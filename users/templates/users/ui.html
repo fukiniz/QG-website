@@ -1,0 +1,283 @@
+{% extends 'courses/base.html' %}
+{% load static %}
+
+{% block title %}User Profile - QG Platform{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'courses/css/ui.css' %}">
+
+<main class="profile-page">
+  <section class="profile-left">
+    <div class="welcome-section">
+      <h1>Welcome back, <b id="studentName">{% if user.first_name %}{{ user.first_name }}{% else %}{{ user.username }}{% endif %}!</b></h1>
+      <p class="subtitle">
+        New classes are available.<br>
+        Middle, High, Super, Expert.
+      </p>
+      <button class="btn-buy">Buy lesson</button>
+    </div>
+
+    <div class="profile-section">
+      <div class="section-header">
+        <h2>Update profile</h2>
+        <button class="btn-edit" id="editProfileBtn">
+          <i class="fas fa-edit"></i> Edit
+        </button>
+      </div>
+      <div class="profile-data">
+        <div class="col">
+          <div><span>Name</span><b id="displayName">{{ user.get_full_name|default:user.username }}</b></div>
+          <div><span>Gender</span><b id="displayGender">{{ profile.gender|default:"Not set" }}</b></div>
+          <div><span>DOB</span><b id="displayDob">{{ profile.dob|date:"d.m.Y"|default:"Not set" }}</b></div>
+          <div><span>Level</span><b id="displayLevel">{{ profile.level }}</b></div>
+        </div>
+        <div class="col">
+          <div><span>Mentor</span><b>{{ profile.mentor|default:"Dana" }}</b></div>
+          <div><span>Completed</span><b>{{ user.lessons.count }} lessons</b></div>
+          <div><span>Current score</span><b>{{ profile.get_average_score }}%</b></div>
+          <div><span>Test1</span><b>{{ test1_score }}%</b></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="progress-section"> 
+    <h2>Your Progress</h2>
+    <div class="progress-container">
+        <div class="progress-card">
+            <div class="progress-header">
+                <small>COURSE MIDDLE</small> 
+                <a href="#"><strong>A1-A2</strong></a>
+            </div>
+            <div class="progress-line">
+                <div class="progress-fill" style="width: {{ profile.get_progress_percentage }}%"></div>
+            </div>
+            <div class="progress-footer">
+                <span>Progress</span>
+                <b>{{ profile.get_progress_percentage }}%</b>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <div class="certificates-section">
+      <h2>Your Certificates</h2>
+      <div class="certificates-container">
+        <div class="cert-placeholder">
+          <i class="fas fa-award"></i>
+          <p>No certificates yet</p>
+          <small>Complete courses to earn certificates</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="profile-right">
+    <div class="right-inner">
+      <div class="avatar-container">
+        <label class="avatar" for="avatarUploadInput">
+          <img id="avatarPreview" 
+               src="{% if profile.avatar %}{{ profile.avatar.url }}{% else %}{% static 'courses/images/User.png' %}{% endif %}" 
+               alt="Profile picture">
+          <i class="fas fa-camera"></i>
+        </label> <small class="avatar-hint">Click to upload photo</small>
+      </div>
+
+      <div class="user-block">
+        <b id="sidebarName">{{ user.username }}</b>
+        <span>Student</span>
+        <button class="btn-profile">Profile</button>
+      </div>
+
+      <div class="calendar-container">
+        <h3>Schedule</h3>
+        <div class="calendar">
+          <div class="calendar-header">
+            <button id="prevMonth"><i class="fas fa-chevron-left"></i></button>
+            <div id="currentMonth">September 2025</div>
+            <button id="nextMonth"><i class="fas fa-chevron-right"></i></button>
+          </div>
+          <div class="calendar-week">
+            <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span>
+            <span>Thu</span><span>Fri</span><span>Sat</span>
+          </div>
+          <div id="calendarDays" class="calendar-days"></div>
+        </div>
+        
+        <div class="calendar-events">
+          <h4>Today's Events</h4>
+          {% for lesson in today_lessons %}
+          <div class="event">
+            <div class="event-time">{{ lesson.lesson_time|time:"H:i" }}</div>
+            <div class="event-details">
+              <strong>{{ lesson.title }}</strong>
+              <span>With {{ lesson.teacher }}</span>
+            </div>
+          </div>
+          {% empty %}
+          <p style="font-size: 0.9rem; color: #666; margin-top: 10px;">No lessons for today.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="quiz-container">
+        <h3>Recent Quizzes</h3>
+        {% for quiz in recent_quizzes %}
+        <div class="quiz">
+          <div class="quiz-info">
+            <span class="quiz-title">{{ quiz.quiz_name }}</span>
+            <span class="quiz-status done">completed</span>
+          </div>
+          <div class="quiz-score">Score: {{ quiz.score }}%</div>
+        </div>
+        {% empty %}
+        <p style="font-size: 0.9rem; color: #666;">No quizzes completed yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </aside>
+</main>
+
+<div id="profileModal" class="modal">
+  <div class="modal-content">
+    <span class="close-profile">&times;</span>
+    <h3>Update Profile</h3>
+    <form id="updateProfileForm" method="POST" action="{% url 'users:update_profile' %}" enctype="multipart/form-data">
+      {% csrf_token %}
+      
+      <input type="file" id="avatarUploadInput" name="avatar" accept="image/*" style="display:none;">
+
+      <div class="form-row">
+        <input type="text" id="updateName" name="name" placeholder="Full Name" value="{{ user.get_full_name }}" required>
+        <select id="updateGender" name="gender" required>
+          <option value="">Select Gender</option>
+          <option value="Female" {% if profile.gender == 'Female' %}selected{% endif %}>Female</option>
+          <option value="Male" {% if profile.gender == 'Male' %}selected{% endif %}>Male</option>
+          <option value="Other" {% if profile.gender == 'Other' %}selected{% endif %}>Other</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <input type="date" id="updateDob" name="dob" value="{{ profile.dob|date:'Y-m-d' }}" required>
+        <select id="updateLevel" name="level" required>
+          <option value="">Select Level</option>
+          <option value="Beginner/A1" {% if profile.level == 'Beginner/A1' %}selected{% endif %}>Beginner/A1</option>
+          <option value="Elementary/A2" {% if profile.level == 'Elementary/A2' %}selected{% endif %}>Elementary/A2</option>
+          <option value="Intermediate/B1" {% if profile.level == 'Intermediate/B1' %}selected{% endif %}>Intermediate/B1</option>
+        </select>
+      </div>
+      <button type="submit" class="btn-submit">Update Profile</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    // Передаем данные о днях с уроками из Django в JS
+    const lessonDays = {{ event_days|safe }};
+    new Calendar(lessonDays); 
+    new ProfileManager();
+
+    document.querySelector('.btn-buy').addEventListener('click', () => {
+        alert('Redirecting to purchase page...');
+    });
+  });
+
+class Calendar {
+    constructor(lessonDays) {
+        this.currentDate = new Date();
+        this.lessonDays = lessonDays; // Сохраняем дни с уроками
+        this.init();
+    }
+    init() {
+        this.renderCalendar();
+        this.setupEventListeners();
+    }
+    renderCalendar() {
+        const monthYear = document.getElementById('currentMonth');
+        const calendarDays = document.getElementById('calendarDays');
+        if (!monthYear || !calendarDays) return;
+
+        const monthNames = ["January", "February", "March", "April", "May", "June",
+                           "July", "August", "September", "October", "November", "December"];
+        
+        const currentMonthIdx = this.currentDate.getMonth();
+        const currentYear = this.currentDate.getFullYear();
+
+        monthYear.textContent = `${monthNames[currentMonthIdx]} ${currentYear}`;
+        calendarDays.innerHTML = '';
+        
+        const firstDay = new Date(currentYear, currentMonthIdx, 1).getDay();
+        const totalDays = new Date(currentYear, currentMonthIdx + 1, 0).getDate();
+        
+        for (let i = 0; i < firstDay; i++) {
+            calendarDays.appendChild(document.createElement('span'));
+        }
+
+        const realToday = new Date();
+
+        for (let day = 1; day <= totalDays; day++) {
+            const dayElement = document.createElement('span');
+            dayElement.textContent = day;
+            
+            // 1. Подсветка сегодня
+            if(day === realToday.getDate() && currentMonthIdx === realToday.getMonth() && currentYear === realToday.getFullYear()) {
+                dayElement.classList.add('today');
+            }
+
+            // 2. Подсветка дней с уроками (только для текущего месяца просмотра)
+            if (this.lessonDays.includes(day) && currentMonthIdx === new Date().getMonth()) {
+                dayElement.classList.add('has-event');
+            }
+
+            calendarDays.appendChild(dayElement);
+        }
+    }
+    setupEventListeners() {
+        document.getElementById('prevMonth').onclick = () => {
+            this.currentDate.setMonth(this.currentDate.getMonth() - 1);
+            this.renderCalendar();
+        };
+        document.getElementById('nextMonth').onclick = () => {
+            this.currentDate.setMonth(this.currentDate.getMonth() + 1);
+            this.renderCalendar();
+        };
+    }
+}
+
+class ProfileManager {
+    constructor() {
+        this.init();
+    }
+    init() {
+        this.setupEventListeners();
+        this.setupAvatarUpload();
+    }
+    setupEventListeners() {
+        const editBtn = document.getElementById('editProfileBtn');
+        const modal = document.getElementById('profileModal');
+        const closeBtn = document.querySelector('.close-profile');
+
+        if (editBtn) editBtn.onclick = () => modal.style.display = 'flex';
+        if (closeBtn) closeBtn.onclick = () => modal.style.display = 'none';
+        
+        window.onclick = (event) => {
+            if (event.target == modal) modal.style.display = 'none';
+        }
+    }
+    setupAvatarUpload() {
+        const upload = document.getElementById('avatarUploadInput');
+        const preview = document.getElementById('avatarPreview');
+        if (upload && preview) {
+            upload.onchange = (e) => {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    preview.src = ev.target.result;
+                };
+                if (e.target.files[0]) {
+                    reader.readAsDataURL(e.target.files[0]);
+                }
+            };
+        }
+    }
+}
+</script>
+{% endblock %}

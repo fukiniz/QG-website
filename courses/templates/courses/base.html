@@ -1,0 +1,206 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}QG Platform - Modern Learning{% endblock %}</title>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="{% static 'courses/css/style.css' %}">
+</head>
+<body>
+
+  <div id="toast-container">
+    {% if messages %}
+      {% for message in messages %}
+        <div class="toast {{ message.tags }}" role="alert">
+          <div class="toast-content">
+            {% if message.tags == 'success' %}<i class="fas fa-check-circle"></i>
+            {% elif message.tags == 'error' %}<i class="fas fa-exclamation-circle"></i>
+            {% else %}<i class="fas fa-info-circle"></i>{% endif %}
+            <span>{{ message }}</span>
+          </div>
+          <button class="toast-close">&times;</button>
+        </div>
+      {% endfor %}
+    {% endif %}
+  </div>
+
+  <header class="navbar">
+    <a href="{% url 'index' %}" class="logo-link">
+      <div class="logo">
+          <img src="{% static 'courses/images/logo.png' %}" alt="QG logo" class="logo-img">
+      </div>
+    </a>
+
+    <div class="mobile-menu-toggle" id="mobileMenuToggle">
+      <i class="fas fa-bars"></i>
+    </div>
+    
+    <nav class="main-nav" id="mainNav">
+      <ul class="nav-list">
+        <li><a href="{% url 'catalog' %}" class="nav-link">Courses</a></li>
+        <li><a href="{% url 'about' %}" class="nav-link">About us</a></li>
+        <li><a href="#footer" class="nav-link"> Contact</a></li>
+        <li><a href="{% url 'feedback' %}" class="nav-link"> Feedback</a></li>
+      </ul>
+      
+      <div class="nav-right">
+        {% if user.is_authenticated %}
+            <div class="user-dropdown">
+                <div class="user-toggle" id="userToggle" style="cursor: pointer;">
+    {% if user.profile.avatar %}
+        <img src="{{ user.profile.avatar.url }}" alt="user" class="user-avatar">
+    {% else %}
+        <img src="{% static 'courses/images/User.png' %}" alt="user" class="user-avatar">
+    {% endif %}
+    
+    <span class="user-name">
+        {% if user.first_name %}{{ user.first_name }}{% else %}{{ user.username }}{% endif %}
+    </span>
+    <i class="fas fa-chevron-down"></i>
+</div>
+                
+                <div class="dropdown-menu" id="dropdownMenu">
+                    <a href="{% url 'users:ui' %}" class="dropdown-item">
+                        <i class="fas fa-user-circle"></i> My Profile
+                    </a>
+                    
+                    <a href="{% url 'users:courses' %}" class="dropdown-item">
+    <i class="fas fa-bookmark" style="color: #a855f7;"></i> My Courses
+</a>
+                    
+                    <a href="#" class="dropdown-item">
+                        <i class="fas fa-cog"></i> Settings
+                    </a>
+                    <div style="border-top: 1px solid #eee; margin: 5px 0;"></div>
+                    <a href="javascript:void(0)" class="dropdown-item logout" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </div>
+            </div>
+        {% else %}
+            <a href="{% url 'users:login' %}" class="nav-link" style="margin-right: 15px;">Log In</a>
+            <a href="{% url 'users:signup' %}" class="btn-outline btn-contact" style="text-decoration: none;">Sign Up</a>
+        {% endif %}
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer" id="footer">
+    <div class="footer-content">
+      <div class="footer-section">
+        <div class="footer-logo">
+          <img src="{% static 'courses/images/logo.png' %}" alt="QG logo" class="footer-logo-img">
+        </div>
+        <p class="footer-description">Empowering APEC PetroTechnic students with accessible, organized learning resources for academic success.</p>
+        <div class="social-links">
+          <a href="#" class="social-link" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+          <a href="#" class="social-link" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="#" class="social-link" aria-label="Email"><i class="fas fa-envelope"></i></a>
+          <a href="#" class="social-link" aria-label="Phone"><i class="fas fa-phone-alt"></i></a>
+        </div>
+      </div>
+            
+      <div class="footer-section">
+        <h3>Quick Links</h3>
+        <ul class="footer-links">
+          <li><a href="{% url 'catalog' %}">Courses</a></li>
+          <li><a href="{% url 'about' %}">About Us</a></li>
+          <li><a href="#footer">Contact</a></li>
+          <li><a href="{% url 'catalog' %}">Catalog</a></li>
+          <li><a href="{% url 'users:signup' %}">Registration</a></li>
+        </ul>
+      </div>
+            
+      <div class="footer-section">
+        <h3>Resources</h3>
+        <ul class="footer-links">
+          <li><a href="#">FAQ</a></li>
+          <li><a href="{% url 'feedback' %}">Feedback</a></li>
+          <li><a href="{% url 'users:ui' %}">Student Portal</a></li>
+          <li><a href="{% url 'users:signup' %}">Sign Up</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+        </ul>
+      </div>
+            
+      <div class="footer-section">
+        <h3>Contact Info</h3>
+        <div class="contact-info">
+          <p><i class="fas fa-map-marker-alt"></i> APEC PetroTechnic Campus</p>
+          <p><i class="fas fa-envelope"></i> support@qgplatform.edu</p>
+          <p><i class="fas fa-phone"></i> +1 (555) 123-4567</p>
+        </div>
+        <div class="newsletter">
+          <h4>Stay Updated</h4>
+          <div class="newsletter-form">
+            <input type="email" placeholder="Your email">
+            <button type="submit"><i class="fas fa-paper-plane"></i></button>
+          </div>
+        </div>
+      </div>
+    </div>
+        
+    <div class="footer-bottom">
+      <p>&copy; 2025 QG Platform. All rights reserved. Designed for APEC PetroTechnic 1st Year Students.</p>
+      <div class="footer-bottom-links">
+        <a href="#">Terms of Service</a>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Cookie Policy</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="logoutModal" class="modal logout-modal">
+    <div class="modal-content">
+      <div class="modal-icon"><i class="fas fa-sign-out-alt"></i></div>
+      <h2>Confirm Logout</h2>
+      <p>Are you sure you want to logout from QG Platform?</p>
+      <div class="modal-actions">
+        <button class="btn-cancel" id="cancelLogout">Cancel</button>
+        <a href="{% url 'users:logout' %}" class="btn-confirm" id="confirmLogout" style="text-decoration: none;">Yes, Logout</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="{% static 'courses/js/main.js' %}"></script>
+
+  <script>
+    // Логика модалки выхода и уведомлений
+    document.addEventListener('DOMContentLoaded', function() {
+        // Уведомления
+        const toasts = document.querySelectorAll('.toast');
+        toasts.forEach(toast => {
+            const closeBtn = toast.querySelector('.toast-close');
+            if (closeBtn) {
+                closeBtn.onclick = () => { toast.remove(); };
+            }
+            setTimeout(() => { if (toast.parentNode) toast.remove(); }, 4000);
+        });
+
+        // Открытие модалки логаута
+        const logoutBtn = document.getElementById('logoutBtn');
+        const logoutModal = document.getElementById('logoutModal');
+        const cancelLogout = document.getElementById('cancelLogout');
+
+        if (logoutBtn && logoutModal) {
+            logoutBtn.onclick = function() {
+                logoutModal.style.display = 'flex';
+            };
+        }
+
+        if (cancelLogout) {
+            cancelLogout.onclick = function() {
+                logoutModal.style.display = 'none';
+            };
+        }
+    });
+  </script>
+</body>
+</html>

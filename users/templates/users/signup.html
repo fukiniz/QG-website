@@ -1,0 +1,86 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Log In - QG Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'courses/css/signup.css' %}">
+</head>
+<body>
+  <div class="logo">
+    <a href="{% url 'index' %}">
+        <img src="{% static 'courses/images/logo.png' %}" alt="logo">
+    </a>
+  </div>
+
+  <div class="container">
+    <div class="left">
+        <img src="{% static 'courses/images/girl.png' %}" alt="login illustration">
+    </div>
+
+    <div class="right">
+      <h1>Sign in to account</h1>
+      
+      {% if messages %}
+        <div class="messages" style="margin-bottom: 20px;">
+          {% for message in messages %}
+            <p style="color: #d9534f; background: #f9d7da; padding: 10px; border-radius: 5px; font-size: 14px;">
+              {{ message }}
+            </p>
+          {% endfor %}
+        </div>
+      {% endif %}
+      
+      <form method="POST" action="{% url 'users:login' %}">
+        {% csrf_token %}
+        
+        <div class="form-group">
+          <label for="email">Email</label>
+          <div class="input-box">
+            <input type="email" id="email" name="username" placeholder="mariasmiths23@gmail.com" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="input-box password-box">
+            <input type="password" id="password" name="password" placeholder="Enter your password" required />
+            <span class="fa fa-eye-slash toggle-password" style="cursor: pointer;"></span>
+          </div>
+        </div>
+
+        <div class="buttons">
+          <button type="submit" class="btn-purple">SIGN IN</button>
+          <a href="{% url 'users:signup' %}" class="btn-outline" style="text-decoration: none;">REGISTER</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="social-links">
+      <a href="#">Instagram</a> | <a href="#">Email</a> | <a href="#">Facebook</a>
+    </div>
+  </div>
+
+  <script>
+    const passwordField = document.getElementById("password");
+    const togglePassword = document.querySelector(".toggle-password");
+
+    togglePassword.addEventListener("click", function () {
+      if (passwordField.type === "password") {
+        passwordField.type = "text";
+        this.classList.remove("fa-eye-slash");
+        this.classList.add("fa-eye");
+      } else {
+        passwordField.type = "password";
+        this.classList.remove("fa-eye");
+        this.classList.add("fa-eye-slash");
+      }
+    });
+  </script>
+</body>
+</html>
